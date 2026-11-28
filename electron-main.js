@@ -11,6 +11,7 @@ import { getSourceNames } from './ingestion/search-orchestrator.js';
 import aiService from './services/ai-service.js';
 import aiPipeline from './ingestion/ai-pipeline.js';
 import { registerDocumentIpcHandlers } from './main/ipc/document-ipc.js';
+import { registerSyncIpcHandlers } from './main/ipc/sync-ipc.js';
 
 console.log('[main] aiService defined:', !!aiService);
 console.log('[main] aiPipeline defined:', !!aiPipeline);
@@ -159,7 +160,8 @@ ipcMain.handle('ai:processPipeline', async (_event, { papers, prompt }) => {
 });
 
 ipcMain.handle('ai:saveAnalysis', async (_event, { title, content }) => {
-  const analysisDir = path.join(process.cwd(), 'analysis');
+  // Same root as raw_papers/, so analyses live in the sync workspace when sync is on.
+  const analysisDir = path.join(paperService.getWorkspaceConfig().workspaceRoot, 'analysis');
   await fs.mkdir(analysisDir, { recursive: true });
   
   const safeTitle = title.replace(/[^a-zA-Z0-9_\- ]/g, '').replace(/\s+/g, '_').slice(0, 100);
@@ -257,6 +259,8 @@ app.whenReady().then(async () => {
     if (stored.semanticScholarApiKey) process.env.SEMANTIC_SCHOLAR_API_KEY = stored.semanticScholarApiKey;
     if (stored.crossrefEmail) process.env.CROSSREF_EMAIL = stored.crossrefEmail;
     if (stored.pubmedApiKey) process.env.PUBMED_API_KEY = stored.pubmedApiKey;
+    // Sync folder becomes the workspace: raw_papers/, analysis/, documents/ live inside it.
+    if (stored.syncFolder) process.env.WORKSPACE_ROOT = stored.syncFolder;
   } catch (err) {
     console.warn('[startup] Failed to load stored settings:', err.message);
   }
@@ -270,6 +274,7 @@ app.whenReady().then(async () => {
   });
   ensureLibraryDir().catch(() => {});
   registerDocumentIpcHandlers();
+  registerSyncIpcHandlers({ readSettings, writeSettings });
   createWindow();
 });
 

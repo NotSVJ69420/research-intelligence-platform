@@ -186,7 +186,7 @@ export async function downloadPaperPdf({ paperId, url, targetDirectory, filename
         // File already present in destination. Update DB pointer without redownload.
         if (paperId) {
           const pathToSave = relPath || destPath;
-          await query('UPDATE papers SET local_pdf_path = $1 WHERE id = $2', [pathToSave, paperId]).catch(() => {});
+          await query('UPDATE papers SET local_pdf_path = $1, updated_at = NOW() WHERE id = $2', [pathToSave, paperId]).catch(() => {});
         }
         return {
           localPath: destPath,
@@ -237,7 +237,7 @@ export async function downloadPaperPdf({ paperId, url, targetDirectory, filename
     // 3. Update database record with relative path for cross-device sync
     if (paperId) {
       const pathToSave = relPath || destPath;
-      await query('UPDATE papers SET local_pdf_path = $1 WHERE id = $2', [pathToSave, paperId]).catch(() => {});
+      await query('UPDATE papers SET local_pdf_path = $1, updated_at = NOW() WHERE id = $2', [pathToSave, paperId]).catch(() => {});
     }
 
     return {
@@ -339,7 +339,7 @@ export async function getLibraryPapers() {
       // Reconcile database pointer if it was missing or points to old location
       if (matchedPaper.local_pdf_path !== relPath) {
         matchedPaper.local_pdf_path = relPath;
-        query('UPDATE papers SET local_pdf_path = $1 WHERE id = $2', [relPath, matchedPaper.id]).catch(() => {});
+        query('UPDATE papers SET local_pdf_path = $1, updated_at = NOW() WHERE id = $2', [relPath, matchedPaper.id]).catch(() => {});
       }
 
       libraryResults.push({
@@ -469,6 +469,19 @@ export async function getPaperById(id) {
 }
 
 export async function deletePaper(id) {
-  const result = await query('DELETE FROM papers WHERE id = $1', [id]);
+  const result = await query('DELETE FROM papers WHERE id = $1 RETURNING source, source_id, doi', [id]);
+  if (result.rowCount > 0) {
+    // Record the deletion so synced devices remove the row too (files are never deleted).
+    await query(
+      `INSERT INTO sync_tombstones (sync_key, deleted_at) VALUES ($1, NOW())
+       ON CONFLICT (sync_key) DO UPDATE SET deleted_at = NOW()`,
+      [syncKey(result.rows[0])]
+    ).catch(err => console.warn('[paper-service] tombstone write failed:', err.message));
+  }
   return result.rowCount > 0;
+}
+
+/** Stable cross-device identity of a paper: DOI when known, else provider id. */
+export function syncKey(paper) {
+  return paper.doi ? `doi:${String(paper.doi).toLowerCase()}` : `${paper.source}:${paper.source_id}`;
 }

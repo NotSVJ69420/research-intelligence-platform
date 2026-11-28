@@ -68,6 +68,8 @@
             <span class="text-sepia/30">•</span>
             <button type="button" data-nav-view="analysis" class="nav-link hover:text-burgundy transition-colors duration-300">Analysis</button>
             <span class="text-sepia/30">•</span>
+            <button type="button" data-nav-view="sync" class="nav-link hover:text-burgundy transition-colors duration-300">Sync</button>
+            <span class="text-sepia/30">•</span>
             <button type="button" data-nav-view="editor" class="nav-link hover:text-burgundy transition-colors duration-300">Editor</button>
             <span class="text-sepia/30">•</span>
             <a href="#features" data-scroll-to="features" class="nav-link hover:text-burgundy transition-colors duration-300">Features</a>
@@ -868,6 +870,106 @@
     </div>
 
   </div><!-- /#view-analysis -->
+
+
+  <!-- ========================= -->
+  <!-- SYNC VIEW (Syncthing)     -->
+  <!-- ========================= -->
+  <div id="view-sync" class="app-view" aria-hidden="true">
+    <div class="fetcher-panel">
+      <div class="fetcher-panel-header">
+        <div class="text-center">
+          <div class="section-divider mb-6"></div>
+          <h2 class="font-display text-4xl md:text-5xl text-charcoal mb-2 tracking-wide">DEVICE SYNC</h2>
+          <p class="font-serif text-base text-sepia italic mb-2">Keep your library, PDFs, analyses and documents in step across computers with Syncthing.</p>
+          <div class="section-divider mt-6"></div>
+        </div>
+      </div>
+
+      <div class="fetcher-panel-body">
+        <!-- LEFT: setup + pairing -->
+        <aside class="fetcher-form-col">
+          <h3 class="font-display text-xl text-burgundy mb-5 tracking-wide">Setup</h3>
+          <form id="syncSetupForm" class="library-form">
+            <div class="library-field">
+              <label for="syncFolder" class="library-label">Sync folder</label>
+              <div class="flex gap-2">
+                <input id="syncFolder" type="text" class="library-input flex-1" placeholder="e.g. C:\Users\you\RIE-Sync" autocomplete="off">
+                <button type="button" id="syncBrowseBtn" class="classical-btn secondary"><span>Browse</span></button>
+              </div>
+              <p class="text-xs text-sepia/60 mt-1 italic">Becomes the RIE workspace. Existing PDFs and analyses are copied in. Nothing is moved or deleted.</p>
+            </div>
+            <div class="library-field">
+              <label for="syncDeviceName" class="library-label">This device name</label>
+              <input id="syncDeviceName" type="text" class="library-input" autocomplete="off">
+            </div>
+            <div class="library-field">
+              <label for="syncUrl" class="library-label">Syncthing URL</label>
+              <input id="syncUrl" type="text" class="library-input font-mono" placeholder="http://127.0.0.1:8384" autocomplete="off">
+            </div>
+            <div class="library-field">
+              <label for="syncApiKey" class="library-label">Syncthing API key</label>
+              <input id="syncApiKey" type="password" class="library-input font-mono" autocomplete="off">
+              <p id="syncApiKeyHint" class="text-xs text-sepia/60 mt-1 italic">Leave empty to read it from the local Syncthing config.</p>
+            </div>
+            <button type="submit" id="syncSaveBtn" class="classical-btn primary fetcher-submit-btn"><span>Save &amp; Connect</span><div class="btn-border"></div></button>
+            <div id="syncFormMsg" class="text-xs font-medium hidden" role="status"></div>
+          </form>
+
+          <h3 class="font-display text-xl text-burgundy mt-8 mb-5 tracking-wide">Add a device</h3>
+          <form id="syncAddDeviceForm" class="library-form">
+            <div class="library-field">
+              <label for="syncPeerId" class="library-label">Device ID (from the other computer)</label>
+              <input id="syncPeerId" type="text" class="library-input font-mono" placeholder="XXXXXXX-XXXXXXX-..." autocomplete="off">
+            </div>
+            <div class="library-field">
+              <label for="syncPeerName" class="library-label">Name</label>
+              <input id="syncPeerName" type="text" class="library-input" placeholder="Laptop" autocomplete="off">
+            </div>
+            <button type="submit" class="classical-btn primary fetcher-submit-btn"><span>Add &amp; Share</span><div class="btn-border"></div></button>
+            <div id="syncDeviceMsg" class="text-xs font-medium hidden" role="status"></div>
+          </form>
+        </aside>
+
+        <!-- RIGHT: live status -->
+        <main class="fetcher-results-col">
+          <div class="fetcher-status-bar">
+            <div class="fetcher-status-dot" id="syncStatusDot"></div>
+            <span id="syncStatusText" class="font-serif text-sm text-sepia">Loading sync status…</span>
+          </div>
+
+          <div class="fetcher-toolbar flex flex-wrap gap-2">
+            <button type="button" id="syncNowBtn" class="classical-btn secondary"><span>Sync now</span></button>
+            <button type="button" id="syncStartBtn" class="classical-btn secondary hidden"><span>Start Syncthing</span></button>
+            <button type="button" id="syncWebUiBtn" class="classical-btn secondary"><span>Open Syncthing</span></button>
+          </div>
+
+          <div class="font-serif text-sm text-sepia space-y-5 p-4 border border-sepia/10 bg-parchment/30 rounded">
+            <section>
+              <h4 class="library-label">This device</h4>
+              <div id="syncMyId" class="font-mono text-xs break-all select-all">—</div>
+            </section>
+            <section>
+              <h4 class="library-label">Folder</h4>
+              <div id="syncFolderState">—</div>
+            </section>
+            <section>
+              <h4 class="library-label">Devices</h4>
+              <div id="syncDevices">—</div>
+            </section>
+            <section>
+              <h4 class="library-label">Library reconciliation</h4>
+              <div id="syncReconcile">—</div>
+            </section>
+            <section>
+              <h4 class="library-label">Conflicts and errors</h4>
+              <div id="syncProblems">None.</div>
+            </section>
+          </div>
+        </main>
+      </div>
+    </div>
+  </div><!-- /#view-sync -->
 
 
 

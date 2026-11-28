@@ -2,6 +2,7 @@ import './style.css'
 import './library.js'
 import './fetcher.js'
 import './analysis.js'
+import './sync.js'
 // SPA ROUTER — VIEW SWITCHER
 // =============================
 

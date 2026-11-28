@@ -13,13 +13,17 @@ import {
   convertToTex,
   convertToPdf,
 } from '../../services/document-service.js';
+import { getWorkspaceConfig } from '../../services/paper-service.js';
 
 /**
  * Show a save dialog and return chosen path, or null if cancelled.
  */
 async function getSavePath(defaultName, filters) {
+  // With sync on, default exports into <sync folder>/documents/ so they reach other devices.
+  const docsDir = process.env.WORKSPACE_ROOT ? path.join(getWorkspaceConfig().workspaceRoot, 'documents') : null;
+  if (docsDir) await fs.mkdir(docsDir, { recursive: true }).catch(() => {});
   const result = await dialog.showSaveDialog({
-    defaultPath: defaultName,
+    defaultPath: docsDir ? path.join(docsDir, defaultName) : defaultName,
     filters,
   });
   if (result.canceled || !result.filePath) return null;

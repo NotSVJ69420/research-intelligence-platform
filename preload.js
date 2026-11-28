@@ -40,6 +40,16 @@ contextBridge.exposeInMainWorld('electronAPI', {
   window: {
     openEditor: () => ipcRenderer.invoke('window:openEditor')
   },
+  // ---- Cross-device sync (Syncthing) ----
+  sync: {
+    getStatus: () => ipcRenderer.invoke('sync:getStatus'),
+    configure: (config) => ipcRenderer.invoke('sync:configure', config),
+    addDevice: (deviceId, name) => ipcRenderer.invoke('sync:addDevice', { deviceId, name }),
+    syncNow: () => ipcRenderer.invoke('sync:now'),
+    startSyncthing: () => ipcRenderer.invoke('sync:startSyncthing'),
+    openWebUI: () => ipcRenderer.invoke('sync:openWebUI'),
+    selectFolder: () => ipcRenderer.invoke('dialog:selectDirectory'),
+  },
   // ---- Settings ----
   settings: {
     get: () => ipcRenderer.invoke('settings:get'),

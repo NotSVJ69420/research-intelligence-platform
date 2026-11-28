@@ -45,5 +45,17 @@ export async function initializeDatabase() {
     ALTER TABLE papers ADD COLUMN IF NOT EXISTS local_pdf_path TEXT;
   `);
 
+  // Cross-device sync: last-writer-wins clock per row, and deletion records for propagation.
+  await query(`
+    ALTER TABLE papers ADD COLUMN IF NOT EXISTS updated_at TIMESTAMPTZ DEFAULT NOW();
+  `);
+
+  await query(`
+    CREATE TABLE IF NOT EXISTS sync_tombstones (
+      sync_key   TEXT PRIMARY KEY,
+      deleted_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+    );
+  `);
+
   console.log('[schema] Database initialized');
 }
